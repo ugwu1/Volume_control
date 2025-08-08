@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kitchen Inventory Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-dark text-light">
+
+  <div class="d-flex" id="wrapper">
+
+    <div class="bg-black border-end border-warning" id="sidebar-wrapper">
+      <div class="sidebar-heading text-warning fw-bold py-4 ps-3">
+        Kitchen Inventory
+      </div>
+      <div class="list-group list-group-flush">
+        <a href="/" class="list-group-item list-group-item-action bg-black text-light">Dashboard</a>
+        <a href="/create" class="list-group-item list-group-item-action bg-black text-light">Add Item</a>
+        <a href="#" class="list-group-item list-group-item-action bg-black text-light">View Inventory</a>
+        <a href="#" class="list-group-item list-group-item-action bg-black text-light">Update Item</a>
+        <a href="#" class="list-group-item list-group-item-action bg-black text-light">Delete Item</a>
+      </div>
+    </div>
+
+    <div id="page-content-wrapper" class="w-100">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-warning px-4">
+        <div class="ms-auto">
+          <span class="text-light me-3"> User</span>
+        </div>
+      </nav>
+
+      <div class="container-fluid px-4 py-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h1 class="text-warning">Dashboard</h1>
+        </div>
+
+        <div class="row g-4 mb-5">
+          <div class="col-md-3">
+            <div class="card bg-secondary text-light border-warning shadow">
+              <div class="card-body text-center">
+                <h5>Total Items</h5>
+                <p class="display-6">123</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card bg-secondary text-light border-warning shadow">
+              <div class="card-body text-center">
+                <h5>Categories</h5>
+                <p class="display-6">10</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card bg-secondary text-light border-warning shadow">
+              <div class="card-body text-center">
+                <h5>Items Low in Stock</h5>
+                <p class="display-6 text-danger">5</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card bg-black border-warning mt-5">
+          <div class="card-header border-warning">
+            <h5 class="mb-0 text-warning">Recent Activity</h5>
+          </div>
+          <div class="card-body">
+            <table class="table table-dark table-striped">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Action</th>
+                  <th>User</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in utensils %}
+                <tr>
+                  <td>{{ item[1] }}</td> <!-- Item_name -->
+                  <td>
+                    <button class="btn btn-sm btn-warning" onclick="openUpdateForm({{ item[0] }}, '{{ item[1] }}', '{{ item[2] }}', {{ item[3] }}, '{{ item[4] }}', '{{ item[5] }}')">
+                      Edit
+                    </button>
+                  </td>
+                  <td>Admin</td>
+                  <td>Just now</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+
+            <!-- Hidden Update Form -->
+            <div id="updateForm" style="display: none;" class="bg-secondary p-4 rounded mt-4">
+              <h5 class="text-warning">Update Utensil</h5>
+              <input type="hidden" id="updateId">
+              <div class="mb-2">
+                <input class="form-control" id="updateName" placeholder="Item Name">
+              </div>
+              <div class="mb-2">
+                <input class="form-control" id="updateMaterial" placeholder="Material">
+              </div>
+              <div class="mb-2">
+                <input class="form-control" id="updateQuantity" type="number" placeholder="Quantity">
+              </div>
+              <div class="mb-2">
+                <input class="form-control" id="updateSale" placeholder="Sale Price">
+              </div>
+              <div class="mb-2">
+                <input class="form-control" id="updatePurchase" placeholder="Purchase Price">
+              </div>
+              <button class="btn btn-warning" onclick="submitUpdate()">Update</button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openUpdateForm(id, name, material, quantity, sale, purchase) {
+      document.getElementById("updateForm").style.display = 'block';
+      document.getElementById("updateId").value = id;
+      document.getElementById("updateName").value = name;
+      document.getElementById("updateMaterial").value = material;
+      document.getElementById("updateQuantity").value = quantity;
+      document.getElementById("updateSale").value = sale;
+      document.getElementById("updatePurchase").value = purchase;
+    }
+
+    function submitUpdate() {
+      const id = document.getElementById("updateId").value;
+      const data = {
+        Item_name: document.getElementById("updateName").value,
+        Material: document.getElementById("updateMaterial").value,
+        Quantity: document.getElementById("updateQuantity").value,
+        Sale: document.getElementById("updateSale").value,
+        Purchase: document.getElementById("updatePurchase").value
+      };
+
+      fetch(`/update/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      })
+      .then(response => response.json())
+      .then(result => {
+        alert(result.message || "Update failed");
+        location.reload();  // Refresh to reflect updates
+      });
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
